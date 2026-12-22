@@ -1,6 +1,6 @@
 wxpy_pkl_path: ""
 wxpy_puid_pkl_path: ""
-tgdata_db_path: ""
+postgres_dsn: ""
 server:
   host: "0.0.0.0"
   port: 8080
