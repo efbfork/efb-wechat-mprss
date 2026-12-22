@@ -27,13 +27,18 @@ Example configuration:
 ```yaml
 wxpy_pkl_path: "../blueset.wechat/wxpy.pkl"
 wxpy_puid_pkl_path: "../blueset.wechat/wxpy_puid.pkl"
-tgdata_db_path: "../blueset.telegram/tgdata.db"
+postgres_dsn: "host=127.0.0.1 port=5432 dbname=efb_telegram user=etm_ro passfile=pgpass"
 server:
   host: "0.0.0.0"
   port: 23185
 ```
 
 > **Note**: Paths are relative to the configuration directory.
+
+`postgres_dsn` is the [connection string](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING)
+of the PostgreSQL database EFB Telegram Master logs to. The service only reads the `msglog` table, so an account with
+`SELECT` on it is enough. The [password file](https://www.postgresql.org/docs/current/libpq-pgpass.html) named by
+`passfile` keeps the password out of `config.yaml`; it must have mode 600.
 
 ## Usage
 

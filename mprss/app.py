@@ -90,7 +90,7 @@ async def get_rss_feed(puid: str, request: Request, limit: int = 100):
     
     # Get messages
     messages = get_messages_for_mp(
-        config["tgdata_db_path"],
+        config["postgres_dsn"],
         puid,
         limit=limit
     )
@@ -128,7 +128,7 @@ async def check_has_articles(puid: str):
     if not mp_info:
         raise HTTPException(status_code=404, detail=f"Public account with puid '{puid}' not found")
     
-    has_articles = has_articles_for_mp(config["tgdata_db_path"], puid)
+    has_articles = has_articles_for_mp(config["postgres_dsn"], puid)
     
     return {"has_articles": has_articles}
 
@@ -136,7 +136,7 @@ async def check_has_articles(puid: str):
 @app.get("/api/has-articles-batch")
 async def check_has_articles_batch():
     """
-    Check all public accounts for articles in a single query.
+    Check all public accounts for articles.
     
     Returns:
         {puid: bool, ...} for all MPs
@@ -144,7 +144,7 @@ async def check_has_articles_batch():
     mps = get_cached_mps()
     puids = [mp["puid"] for mp in mps]
     
-    result = batch_has_articles(config["tgdata_db_path"], puids)
+    result = batch_has_articles(config["postgres_dsn"], puids)
     
     return result
 
@@ -152,7 +152,7 @@ async def check_has_articles_batch():
 @app.get("/api/article-counts-batch")
 async def get_article_counts_batch():
     """
-    Get article counts for all public accounts in a single query.
+    Get article counts for all public accounts.
     
     Returns:
         {puid: count, ...} for all MPs
@@ -160,7 +160,7 @@ async def get_article_counts_batch():
     mps = get_cached_mps()
     puids = [mp["puid"] for mp in mps]
     
-    result = batch_article_counts(config["tgdata_db_path"], puids)
+    result = batch_article_counts(config["postgres_dsn"], puids)
     
     return result
 
