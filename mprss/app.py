@@ -259,7 +259,7 @@ async def serve_css():
     raise HTTPException(status_code=404, detail="CSS not found")
 
 
-def main():
+def main() -> None:
     """Run the server."""
     import uvicorn
     
