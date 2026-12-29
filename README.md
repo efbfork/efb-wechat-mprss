@@ -50,3 +50,10 @@ python -m mprss.app
 ```
 
 Then open `http://localhost:23185` in your browser.
+
+## Development
+
+```bash
+uv sync
+uv run pyrefly check
+```

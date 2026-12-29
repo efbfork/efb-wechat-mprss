@@ -172,7 +172,7 @@ class ExportOpmlRequest(BaseModel):
 
 
 @app.post("/api/opml")
-async def export_opml(request: Request, body: ExportOpmlRequest = None):
+async def export_opml(request: Request, body: Optional[ExportOpmlRequest] = None):
     """
     Export public accounts as OPML file for bulk import into RSS readers.
     

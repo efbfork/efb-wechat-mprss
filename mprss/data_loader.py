@@ -63,11 +63,11 @@ def load_wxpy_pkl(path: str) -> Dict[str, Any]:
     Returns:
         The storage dict from the pickle file.
     """
-    path = Path(path).expanduser()
-    if not path.exists():
-        raise FileNotFoundError(f"wxpy.pkl not found: {path}")
+    file = Path(path).expanduser()
+    if not file.exists():
+        raise FileNotFoundError(f"wxpy.pkl not found: {file}")
     
-    fixed_data = _fix_pickle_module_path(str(path))
+    fixed_data = _fix_pickle_module_path(str(file))
     data = pickle.loads(fixed_data)
     
     return data.get("storage", {})
@@ -90,11 +90,11 @@ def load_puid_pkl(path: str) -> Dict[str, str]:
     Returns:
         Dict mapping UserName to puid.
     """
-    path = Path(path).expanduser()
-    if not path.exists():
-        raise FileNotFoundError(f"wxpy_puid.pkl not found: {path}")
+    file = Path(path).expanduser()
+    if not file.exists():
+        raise FileNotFoundError(f"wxpy_puid.pkl not found: {file}")
     
-    fixed_data = _fix_pickle_module_path(str(path))
+    fixed_data = _fix_pickle_module_path(str(file))
     data = pickle.loads(fixed_data)
     
     # data is a tuple: (user_names, wxids, remark_names, captions)
