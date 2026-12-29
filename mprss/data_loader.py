@@ -7,7 +7,15 @@ we can directly load the pickle files.
 
 import pickle
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, TypedDict
+
+
+class MP(TypedDict):
+    """A public account with its puid."""
+
+    puid: str
+    name: str
+    signature: str
 
 
 def _fix_pickle_module_path(path: str) -> bytes:
@@ -136,7 +144,7 @@ def get_puid_map(wxpy_puid_pkl_path: str) -> Dict[str, str]:
 def get_mps_with_puid(
     wxpy_pkl_path: str,
     wxpy_puid_pkl_path: str
-) -> List[Dict[str, Any]]:
+) -> List[MP]:
     """
     Get all public accounts with their puid mapped.
     
@@ -146,7 +154,7 @@ def get_mps_with_puid(
     mp_list = get_mp_list(wxpy_pkl_path)
     puid_map = get_puid_map(wxpy_puid_pkl_path)
     
-    result = []
+    result: List[MP] = []
     for mp in mp_list:
         user_name = mp.get("UserName", "")
         puid = puid_map.get(user_name)

@@ -26,3 +26,9 @@ packages = ["mprss", "frontend"]
 
 [tool.pyrefly]
 project-includes = ["mprss", "frontend"]
+preset = "strict"
+# where the server is going; the code still has to run on 3.10
+python-version = "3.12"
+
+[tool.pyrefly.errors]
+missing-override-decorator = false

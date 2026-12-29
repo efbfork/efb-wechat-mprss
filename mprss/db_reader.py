@@ -7,16 +7,16 @@ from contextlib import closing
 from typing import List, Dict, Any, Optional
 
 import psycopg2
+from psycopg2.extensions import connection
 from psycopg2.extras import DictCursor, DictRow
 
 
-def _connect(dsn: str) -> closing:
+def _connect(dsn: str) -> closing[connection]:
     """Open a read-only connection with time limits, closed at the end of its `with` block."""
     return closing(psycopg2.connect(
         dsn,
         connect_timeout=5,
         options="-c default_transaction_read_only=on -c statement_timeout=20s",
-        cursor_factory=DictCursor,
     ))
 
 
@@ -38,7 +38,7 @@ def get_messages_for_mp(
     """
     slave_origin_uid = f"blueset.wechat {puid}"
     
-    with _connect(dsn) as conn, conn.cursor() as cursor:
+    with _connect(dsn) as conn, conn.cursor(cursor_factory=DictCursor) as cursor:
         # Query messages of type 'Link' for this MP
         cursor.execute(
             """
@@ -166,9 +166,11 @@ def _query_each(dsn: str, puids: List[str], query: str) -> Dict[str, Any]:
         return {}
     
     result = {}
-    with _connect(dsn) as conn, conn.cursor() as cursor:
+    with _connect(dsn) as conn, conn.cursor(cursor_factory=DictCursor) as cursor:
         for puid in puids:
             cursor.execute(query, (f"blueset.wechat {puid}",))
-            result[puid] = cursor.fetchone()[0]
+            row = cursor.fetchone()
+            assert row is not None  # EXISTS and COUNT(*) always return one row
+            result[puid] = row[0]
     
     return result

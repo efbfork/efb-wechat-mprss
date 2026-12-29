@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 import yaml
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import Response, HTMLResponse
 from pydantic import BaseModel
 
-from .data_loader import get_mps_with_puid
+from .data_loader import MP, get_mps_with_puid
 from .db_reader import get_messages_for_mp, has_articles_for_mp, batch_has_articles, batch_article_counts
 from .rss_generator import generate_rss_feed
 from .opml_generator import generate_opml
@@ -36,10 +36,10 @@ HIDDEN_MP_NAMES = {"微信支付", "微信收款助手", "公众平台安全助�
 
 
 # Cache for MP list (reloaded on startup or refresh)
-_mp_cache: Optional[List[dict]] = None
+_mp_cache: Optional[List[MP]] = None
 
 
-def get_cached_mps(force_reload: bool = False) -> List[dict]:
+def get_cached_mps(force_reload: bool = False) -> List[MP]:
     """Get MPs with caching. Excludes hidden MPs from HIDDEN_MP_NAMES."""
     global _mp_cache
     if _mp_cache is None or force_reload:
@@ -172,7 +172,7 @@ class ExportOpmlRequest(BaseModel):
 
 
 @app.post("/api/opml")
-async def export_opml(request: Request, body: Optional[ExportOpmlRequest] = None):
+async def export_opml(request: Request, body: ExportOpmlRequest = Body(default_factory=ExportOpmlRequest)):
     """
     Export public accounts as OPML file for bulk import into RSS readers.
     
@@ -188,7 +188,7 @@ async def export_opml(request: Request, body: Optional[ExportOpmlRequest] = None
     mps = get_cached_mps()
     
     # Filter by puids if provided
-    if body and body.puids:
+    if body.puids:
         puid_set = set(body.puids)
         mps = [mp for mp in mps if mp["puid"] in puid_set]
     
@@ -196,8 +196,8 @@ async def export_opml(request: Request, body: Optional[ExportOpmlRequest] = None
     opml_xml = generate_opml(
         mps,
         base_url,
-        groups=body.groups if body else None,
-        url_prefix=body.url_prefix if body else None
+        groups=body.groups,
+        url_prefix=body.url_prefix
     )
     
     return Response(
