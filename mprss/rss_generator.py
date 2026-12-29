@@ -20,8 +20,10 @@ def _description(msg: Dict[str, Any]) -> Optional[str]:
     """
     The whole article if a reading page of it exists, else its summary and cover.
 
-    None if the page cannot be read now.
+    None if the page cannot be read now, or is still to be made.
     """
+    if msg.get("page_pending"):
+        return None
     description = msg.get("description", "")
     image_url = msg.get("image", "")
     if not image_url:

@@ -4,7 +4,8 @@ Generate RSS feeds for WeChat public accounts from EFB message logs.
 
 An item holds the whole article where [efb-mp-instantview-middleware](https://github.com/efbfork/efb-mp-instantview-middleware)
 has made a reading page of it: the server reads that page from telegra.ph and asks WeChat for nothing. Without a page,
-an item holds the summary and cover. The pictures are on WeChat's servers, which show another picture to a foreign
+an item holds the summary and cover; an article whose page the
+middleware is going to try again is left out until then. The pictures are on WeChat's servers, which show another picture to a foreign
 `Referer`; the reader has to send none, as Miniflux's web pages do.
 
 ## Installation
@@ -60,5 +61,6 @@ Then open `http://localhost:23185` in your browser.
 
 ```bash
 uv sync
+uv run pytest
 uv run pyrefly check
 ```

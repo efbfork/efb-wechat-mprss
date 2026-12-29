@@ -15,7 +15,7 @@ dependencies = [
 mprss = "mprss.app:main"
 
 [dependency-groups]
-dev = ["pyrefly", "types-PyYAML", "types-psycopg2"]
+dev = ["pyrefly", "pytest", "types-PyYAML", "types-psycopg2"]
 
 [build-system]
 requires = ["hatchling"]

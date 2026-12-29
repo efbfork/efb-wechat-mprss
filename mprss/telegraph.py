@@ -4,6 +4,7 @@ so that an article is fetched from WeChat only once.
 """
 
 import json
+import re
 from functools import lru_cache
 from html import escape
 from typing import List, Optional, TypedDict, Union
@@ -38,6 +39,10 @@ def _page(path: str) -> Optional[List[Node]]:
     raise OSError(f"telegra.ph refused ({answer['error']})")
 
 
+# What XML, which the feed is written in, has no place for.
+_NOT_IN_XML = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
+
+
 def _next_page(node: Node) -> Optional[str]:
     """The address in the middleware's link to the following page of a long article."""
     if isinstance(node, str) or node.get("tag") != "p":
@@ -51,8 +56,7 @@ def _next_page(node: Node) -> Optional[str]:
 
 def _html(node: Node) -> str:
     if isinstance(node, str):
-        # XML, which the feed is written in, has no place for control characters.
-        return escape("".join(c for c in node if c >= " " or c in "\t\n\r"))
+        return escape(node)
     tag = node.get("tag", "p")
     children = node.get("children", [])
     inner = "".join(map(_html, children))
@@ -79,4 +83,4 @@ def article_html(url: str) -> Optional[str]:
             return None
         following = _next_page(page[-1]) if page else None
         nodes += page[:-1] if following else page
-    return "".join(map(_html, nodes))
+    return _NOT_IN_XML.sub("", "".join(map(_html, nodes)))
