@@ -71,7 +71,7 @@ async def list_mps(refresh: bool = False):
 
 
 @app.get("/api/rss/{puid}")
-async def get_rss_feed(puid: str, request: Request, limit: int = 100):
+def get_rss_feed(puid: str, request: Request, limit: int = 100):
     """
     Get RSS feed for a specific public account.
     

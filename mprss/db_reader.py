@@ -3,6 +3,8 @@ Database reader module for querying EFB's message log in PostgreSQL.
 """
 
 import pickle
+import re
+import time
 from contextlib import closing
 from typing import List, Dict, Any, Optional
 
@@ -20,6 +22,12 @@ def _connect(dsn: str) -> closing[connection]:
     ))
 
 
+# efb-mp-instantview-middleware gives an article whose page it will try to make again, 30 minutes later,
+# an ID of its own with a UUID (version 5) in it.
+_SECOND_TRY = re.compile("[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}")
+_SECOND_TRY_DONE_AFTER = 35 * 60  # seconds: the 30 minutes, and time to make the page
+
+
 def get_messages_for_mp(
     dsn: str,
     puid: str,
@@ -34,7 +42,7 @@ def get_messages_for_mp(
         limit: Maximum number of messages to return
     
     Returns:
-        List of message dicts with title, description, url, image, pub_date.
+        List of message dicts with title, description, url, image, pub_date, page_pending.
     """
     slave_origin_uid = f"blueset.wechat {puid}"
     
@@ -98,12 +106,20 @@ def parse_message_row(row: DictRow) -> Optional[Dict[str, Any]]:
     url = getattr(attributes, "url", None) or ""
     image = getattr(attributes, "image", None) or ""
     
+    page_pending = (
+        "telegra.ph" not in image
+        and pub_date is not None
+        and time.time() - pub_date.timestamp() < _SECOND_TRY_DONE_AFTER
+        and _SECOND_TRY.search(row["slave_message_id"]) is not None
+    )
+    
     return {
         "title": title,
         "description": description,
         "url": url,
         "image": image,
         "pub_date": pub_date,
+        "page_pending": page_pending,
     }
 
 
