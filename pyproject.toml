@@ -3,7 +3,7 @@ name = "efb-wechat-mprss"
 version = "0.1.0"
 description = "Generate RSS feeds for WeChat public accounts from EFB message logs"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.104.0",
     "uvicorn[standard]>=0.24.0",
@@ -14,9 +14,21 @@ dependencies = [
 [project.scripts]
 mprss = "mprss.app:main"
 
+[dependency-groups]
+dev = ["pyrefly", "types-PyYAML", "types-psycopg2"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["mprss", "frontend"]
+
+[tool.pyrefly]
+project-includes = ["mprss", "frontend"]
+preset = "strict"
+# where the server is going; the code still has to run on 3.10
+python-version = "3.12"
+
+[tool.pyrefly.errors]
+missing-override-decorator = false

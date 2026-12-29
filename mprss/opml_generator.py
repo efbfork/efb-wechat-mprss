@@ -3,14 +3,16 @@ OPML generator module for exporting all RSS feeds.
 """
 
 from collections import defaultdict
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Optional
 from xml.etree.ElementTree import Element, SubElement, tostring
 from xml.dom import minidom
 from datetime import datetime
 
+from .data_loader import MP
+
 
 def generate_opml(
-    mps: List[Dict[str, Any]],
+    mps: List[MP],
     base_url: str,
     title: str = "WeChat MP RSS Feeds",
     groups: Optional[Dict[str, str]] = None,
@@ -46,7 +48,7 @@ def generate_opml(
     
     # Group MPs by tag
     if groups:
-        tag_to_mps: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+        tag_to_mps: Dict[str, List[MP]] = defaultdict(list)
         for mp in mps:
             puid = mp.get("puid", "")
             tag = groups.get(puid, "All")
@@ -77,7 +79,7 @@ def generate_opml(
 
 def _add_mp_outline(
     parent: Element,
-    mp: Dict[str, Any],
+    mp: MP,
     base_url: str,
     url_prefix: Optional[str] = None
 ) -> None:

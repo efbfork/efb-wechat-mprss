@@ -7,7 +7,15 @@ we can directly load the pickle files.
 
 import pickle
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, TypedDict
+
+
+class MP(TypedDict):
+    """A public account with its puid."""
+
+    puid: str
+    name: str
+    signature: str
 
 
 def _fix_pickle_module_path(path: str) -> bytes:
@@ -63,11 +71,11 @@ def load_wxpy_pkl(path: str) -> Dict[str, Any]:
     Returns:
         The storage dict from the pickle file.
     """
-    path = Path(path).expanduser()
-    if not path.exists():
-        raise FileNotFoundError(f"wxpy.pkl not found: {path}")
+    file = Path(path).expanduser()
+    if not file.exists():
+        raise FileNotFoundError(f"wxpy.pkl not found: {file}")
     
-    fixed_data = _fix_pickle_module_path(str(path))
+    fixed_data = _fix_pickle_module_path(str(file))
     data = pickle.loads(fixed_data)
     
     return data.get("storage", {})
@@ -90,11 +98,11 @@ def load_puid_pkl(path: str) -> Dict[str, str]:
     Returns:
         Dict mapping UserName to puid.
     """
-    path = Path(path).expanduser()
-    if not path.exists():
-        raise FileNotFoundError(f"wxpy_puid.pkl not found: {path}")
+    file = Path(path).expanduser()
+    if not file.exists():
+        raise FileNotFoundError(f"wxpy_puid.pkl not found: {file}")
     
-    fixed_data = _fix_pickle_module_path(str(path))
+    fixed_data = _fix_pickle_module_path(str(file))
     data = pickle.loads(fixed_data)
     
     # data is a tuple: (user_names, wxids, remark_names, captions)
@@ -136,7 +144,7 @@ def get_puid_map(wxpy_puid_pkl_path: str) -> Dict[str, str]:
 def get_mps_with_puid(
     wxpy_pkl_path: str,
     wxpy_puid_pkl_path: str
-) -> List[Dict[str, Any]]:
+) -> List[MP]:
     """
     Get all public accounts with their puid mapped.
     
@@ -146,7 +154,7 @@ def get_mps_with_puid(
     mp_list = get_mp_list(wxpy_pkl_path)
     puid_map = get_puid_map(wxpy_puid_pkl_path)
     
-    result = []
+    result: List[MP] = []
     for mp in mp_list:
         user_name = mp.get("UserName", "")
         puid = puid_map.get(user_name)
