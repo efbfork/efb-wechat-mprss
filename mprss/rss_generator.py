@@ -116,7 +116,7 @@ def generate_rss_feed(
             item_pubdate = SubElement(item, "pubDate")
             try:
                 if isinstance(pub_date, str):
-                    dt = datetime.fromisoformat(pub_date.replace("Z", "+00:00"))
+                    dt = datetime.fromisoformat(pub_date)
                 elif isinstance(pub_date, datetime):
                     dt = pub_date
                 else:
